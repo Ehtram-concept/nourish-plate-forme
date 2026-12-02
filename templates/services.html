@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Services — NOURISH PLATEFORME MULTISERVICES</title>
+  <link rel="stylesheet" href="/static/css/theme.css" />
+  <style>
+    .service-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .sub-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .form-card {
+      max-width: 920px;
+    }
+    .form-card h2 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--tactile-accent);
+      margin-bottom: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .checks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 10px 0 22px;
+    }
+    .price-tag {
+      color: var(--tactile-accent);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--tactile-bg);
+      border: 1px solid var(--tactile-rim);
+      box-shadow:
+        inset 2px 2px 5px var(--tactile-dark),
+        inset -2px -2px 5px var(--tactile-light);
+      white-space: nowrap;
+    }
+    .total-display {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--tactile-accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .loyalty-note {
+      font-size: 12px;
+      color: var(--tactile-muted);
+      margin-top: 3px;
+    }
+    .modal-field {
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body class="neu-v2-body" data-currency="fc">
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleMobileSidebar()"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar">
+      <div>
+        <div class="brand-row">
+          <a href="/home" class="brand-lockup">
+            <div class="brand-mark">NP</div>
+            <div>
+              <div class="brand-title">NOURISH</div>
+              <div class="brand-sub">Multiservices</div>
+            </div>
+          </a>
+        </div>
+
+        <button type="button" class="tactile-btn" style="padding:10px 14px;font-size:13px;" onclick="openCashOutModal()">
+          - Décaisser de caisse
+        </button>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Général</div>
+          <nav class="nav-list">
+            <a href="/home" class="nav-item">Accueil</a>
+            <a href="/dashboard" class="nav-item">Dashboard</a>
+            <a href="/historique" class="nav-item">Historique</a>
+          </nav>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Opérations</div>
+          <nav class="nav-list">
+            <a href="/services" class="nav-item active">Services</a>
+            <a href="/depot" class="nav-item">Dépôt &amp; Stock</a>
+          </nav>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Gestion</div>
+          <nav class="nav-list">
+            <a href="/users" class="nav-item">Utilisateurs</a>
+          </nav>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="theme-toggle-row">
+          <span>Mode sombre</span>
+          <label class="switch">
+            <input type="checkbox" id="darkModeSwitch" onchange="toggleDarkMode(this)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="user-card-mini">
+          <div class="user-avatar">A</div>
+          <div class="user-meta">
+            <div class="user-name-txt">Administrateur Principal</div>
+            <div class="user-role-txt">ADMIN</div>
+          </div>
+          <a href="/logout" class="logout-icon-btn" title="Quitter">⏻</a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()">☰</button>
+          <div>
+            <h1 class="page-heading">Pôles de services</h1>
+            <div class="page-sub">Facturation rapide &amp; génération de reçu</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="service-tabs" id="mainServiceTabs">
+        <button type="button" class="tactile-srv-btn active" onclick="selectService('CAR WASH', this)">CAR WASH</button>
+        <button type="button" class="tactile-srv-btn" onclick="selectService('PERSONALISATION DE VÉHICULE', this)">PERSONALISATION DE VÉHICULE</button>
+        <button type="button" class="tactile-srv-btn" onclick="selectService('REPRODUCTION DE CLE AUTOMOBILE', this)">REPRODUCTION DE CLE AUTOMOBILE</button>
+        <button type="button" class="tactile-srv-btn" onclick="selectService('SERVICE QUADO', this)">SERVICE QUADO</button>
+        <button type="button" class="tactile-srv-btn" onclick="selectService('ATELIER DE MENUISERIE', this)">ATELIER DE MENUISERIE</button>
+        <button type="button" class="tactile-srv-btn" onclick="selectService('SALON DE COIFFURE', this)">SALON DE COIFFURE</button>
+      </div>
+
+      <div class="sub-tabs" id="subTabsContainer" style="display:none;"></div>
+
+      <div class="surface-card form-card">
+        <h2 id="formTitle">CAR WASH — Lavage Auto</h2>
+
+        <form method="POST" action="/services">
+          <input type="hidden" name="service_category" id="service_category" value="CAR WASH" />
+          <input type="hidden" name="sub_category" id="sub_category" value="Lavage Auto" />
+
+          <div class="grid-2" id="dynamicFields"></div>
+
+          <label id="optionsSectionLabel">Mode de lavage</label>
+          <div class="checks-grid" id="optionsContainer"></div>
+                    <div class="grid-2" style="margin-top: 8px; margin-bottom: 18px;">
+            <div>
+              <label for="custom_service_name">Autre prestation / service (si absent des options)</label>
+              <input
+                type="text"
+                id="custom_service_name"
+                name="custom_service_name"
+                class="tactile-inset"
+                placeholder="ex. Lavage tapis spécial, Polissage phare..."
+                oninput="updateTotal()"
+              />
+            </div>
+            <div>
+              <label for="custom_service_amount">Montant autre service (<span id="customCurrencyLabel">fc</span>)</label>
+              <input
+                type="number"
+                step="any"
+                min="0"
+                id="custom_service_amount"
+                name="custom_service_amount"
+                class="tactile-inset"
+                placeholder="ex. 10000"
+                oninput="updateTotal()"
+              />
+            </div>
+          </div>
+
+          <div class="tactile-summary-bar">
+            <div>
+              <div class="total-display">Total estimé : <span id="liveTotal">0</span> <span id="currencyLabel">fc</span></div>
+              <div class="loyalty-note" id="loyaltyHint">
+                Fidélité : -20% automatique au 7ème passage (Car Wash, Personnalisation Auto, Clés Auto)
+              </div>
+            </div>
+            <button type="submit" class="tactile-btn" style="width:auto;padding:12px 22px;">
+              Valider &amp; générer le reçu
+            </button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <div class="cashout-modal-backdrop" id="cashOutModal" onclick="if(event.target===this)closeCashOutModal()">
+    <div class="tactile-card cashout-modal-card">
+      <div class="cashout-modal-head">
+        <h3>Décaisser un fond de la caisse</h3>
+        <button type="button" class="cashout-close-btn" onclick="closeCashOutModal()">✕</button>
+      </div>
+      <form method="POST" action="/users">
+        <input type="hidden" name="action_type" value="cash_out" />
+        <div class="modal-field">
+          <label for="cashout_amount">Montant à décaisser</label>
+          <input type="number" step="any" id="cashout_amount" name="amount" class="tactile-inset" placeholder="ex. 15" required />
+        </div>
+        <div class="modal-field">
+          <label for="cashout_reason">Motif du décaissement</label>
+          <input type="text" id="cashout_reason" name="reason" class="tactile-inset" placeholder="ex. Achat fournitures" required />
+        </div>
+        <button type="submit" class="tactile-btn">Valider le décaissement</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/theme.js"></script>
+
+  <script>
+    const CURRENCY = document.body.dataset.currency || "fc";
+
+    const TARIFS_DEFAUT = {
+      "CAR WASH|Lavage Auto|Berline / Petite voiture|Lavage extérieur": 5,
+      "CAR WASH|Lavage Auto|Berline / Petite voiture|Lavage intérieur": 5,
+      "CAR WASH|Lavage Auto|Berline / Petite voiture|Lavage moteur": 5,
+      "CAR WASH|Lavage Auto|Berline / Petite voiture|Lavage intérieur complet": 10,
+
+      "CAR WASH|Lavage Auto|SUV / 4x4 / Jeep|Lavage extérieur": 7,
+      "CAR WASH|Lavage Auto|SUV / 4x4 / Jeep|Lavage intérieur": 7,
+      "CAR WASH|Lavage Auto|SUV / 4x4 / Jeep|Lavage moteur": 7,
+      "CAR WASH|Lavage Auto|SUV / 4x4 / Jeep|Lavage intérieur complet": 14,
+
+      "CAR WASH|Lavage Auto|Bus / Camion / Utilitaire|Lavage extérieur": 10,
+      "CAR WASH|Lavage Auto|Bus / Camion / Utilitaire|Lavage intérieur": 10,
+      "CAR WASH|Lavage Auto|Bus / Camion / Utilitaire|Lavage moteur": 10,
+      "CAR WASH|Lavage Auto|Bus / Camion / Utilitaire|Lavage intérieur complet": 20,
+
+      "CAR WASH|Autre Lavage|Standard|Nettoyage canapés": 15,
+      "CAR WASH|Autre Lavage|Standard|Nettoyage maison": 30,
+      "CAR WASH|Autre Lavage|Standard|Nettoyage bâtiment": 50,
+
+      "PERSONALISATION DE VÉHICULE|Personnalisation|Standard|Rénovation siège": 25,
+      "PERSONALISATION DE VÉHICULE|Personnalisation|Standard|Rénovation plafond": 20,
+      "PERSONALISATION DE VÉHICULE|Personnalisation|Standard|Rénovation tableau de bord": 20,
+      "PERSONALISATION DE VÉHICULE|Personnalisation|Standard|Rénovation portière": 15,
+
+      "REPRODUCTION DE CLE AUTOMOBILE|Ateliers|Standard|Double de clé": 15,
+      "REPRODUCTION DE CLE AUTOMOBILE|Ateliers|Standard|Programmation clé à puce": 30,
+      "REPRODUCTION DE CLE AUTOMOBILE|Ateliers|Standard|Réparation de télécommande": 15,
+      "REPRODUCTION DE CLE AUTOMOBILE|Ateliers|Standard|Ouverture de portière": 10,
+
+      "SERVICE QUADO|Service|Standard|Air": 2,
+      "SERVICE QUADO|Service|Standard|Réparation pneu": 5,
+      "SERVICE QUADO|Service|Standard|Changement pneu": 10,
+
+      "ATELIER DE MENUISERIE|Ateliers|Standard|Porte": 45,
+      "ATELIER DE MENUISERIE|Ateliers|Standard|Table": 40,
+      "ATELIER DE MENUISERIE|Ateliers|Standard|Canapé": 120,
+      "ATELIER DE MENUISERIE|Ateliers|Standard|Garde-robe": 110,
+      "ATELIER DE MENUISERIE|Ateliers|Standard|Cuisine": 150,
+      "ATELIER DE MENUISERIE|Ateliers|Standard|Lit": 80,
+      "ATELIER DE MENUISERIE|Ateliers|Standard|Coiffeuse": 55,
+      "ATELIER DE MENUISERIE|Ateliers|Standard|Décoration TV": 60,
+
+      "SALON DE COIFFURE|Homme|Standard|Coiffure": 5,
+      "SALON DE COIFFURE|Homme|Standard|Barbe": 3,
+      "SALON DE COIFFURE|Homme|Standard|Soins de visage": 8,
+
+      "SALON DE COIFFURE|Femme|Standard|Coiffure": 8,
+      "SALON DE COIFFURE|Femme|Standard|Pose perruque": 12,
+      "SALON DE COIFFURE|Femme|Standard|Maquillage": 15,
+      "SALON DE COIFFURE|Femme|Standard|Pédicure": 10,
+      "SALON DE COIFFURE|Femme|Standard|Manucure": 8,
+      "SALON DE COIFFURE|Femme|Standard|Soins capillaires": 12
+    };
+
+    function getOptionPrice(srv, sub, vType, opt) {
+      const key = `${srv}|${sub}|${vType}|${opt}`;
+      if (Object.prototype.hasOwnProperty.call(TARIFS_DEFAUT, key)) {
+        return TARIFS_DEFAUT[key];
+      }
+      const stdKey = `${srv}|${sub}|Standard|${opt}`;
+      if (Object.prototype.hasOwnProperty.call(TARIFS_DEFAUT, stdKey)) {
+        return TARIFS_DEFAUT[stdKey];
+      }
+      return 0;
+    }
+
+    const CONFIG = {
+      "CAR WASH": {
+        subs: ["Lavage Auto", "Autres Lavage"],
+        forms: {
+          "Lavage Auto": {
+            mode: "vehicle_wash",
+            optLabel: "Mode de lavage",
+            options: ["Lavage extérieur", "Lavage intérieur", "Lavage moteur", "Lavage intérieur complet"]
+          },
+          "Autres Lavage": {
+            mode: "client",
+            optLabel: "Nettoyages (plusieurs choix possibles)",
+            options: ["Nettoyage canapés", "Nettoyage maison", "Nettoyage bâtiment"]
+          }
+        }
+      },
+      "PERSONALISATION DE VÉHICULE": {
+        subs: ["Personnalisation"],
+        forms: {
+          "Personnalisation": {
+            mode: "vehicle_model",
+            optLabel: "Personnalisation",
+            options: ["Rénovation siège", "Rénovation plafond", "Rénovation tableau de bord", "Rénovation portière"]
+          }
+        }
+      },
+      "REPRODUCTION DE CLE AUTOMOBILE": {
+        subs: ["Ateliers"],
+        forms: {
+          "Ateliers": {
+            mode: "vehicle_model",
+            optLabel: "Ateliers",
+            options: ["Double de clé", "Programmation clé à puce", "Réparation de télécommande", "Ouverture de portière"]
+          }
+        }
+      },
+      "SERVICE QUADO": {
+        subs: ["Service"],
+        forms: {
+          "Service": {
+            mode: "vehicle_type_text",
+            optLabel: "Service",
+            options: ["Air", "Réparation pneu", "Changement pneu"]
+          }
+        }
+      },
+      "ATELIER DE MENUISERIE": {
+        subs: ["Ateliers"],
+        forms: {
+          "Ateliers": {
+            mode: "client",
+            optLabel: "Ateliers Menuiserie",
+            options: ["Porte", "Table", "Canapé", "Garde-robe", "Cuisine", "Lit", "Coiffeuse", "Décoration TV"]
+          }
+        }
+      },
+      "SALON DE COIFFURE": {
+        subs: ["Homme", "Femme"],
+        forms: {
+          "Homme": {
+            mode: "client",
+            optLabel: "Service Homme",
+            options: ["Coiffure", "Barbe", "Soins de visage"]
+          },
+          "Femme": {
+            mode: "client",
+            optLabel: "Service Femme (plusieurs choix possibles)",
+            options: ["Coiffure", "Pose perruque", "Maquillage", "Pédicure", "Manucure", "Soins capillaires"]
+          }
+        }
+      }
+    };
+
+    let currentService = "CAR WASH";
+    let currentSub = "Lavage Auto";
+
+    function selectService(srv, btn) {
+      currentService = srv;
+      document.querySelectorAll(".tactile-srv-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      const subs = CONFIG[srv].subs;
+      const subContainer = document.getElementById("subTabsContainer");
+      if (subs.length > 1) {
+        subContainer.style.display = "flex";
+        subContainer.innerHTML = subs.map((s, idx) =>
+          `<button type="button" class="tactile-sub-btn ${idx === 0 ? "active" : ""}" onclick="selectSub('${s}', this)">${s}</button>`
+        ).join("");
+      } else {
+        subContainer.style.display = "none";
+        subContainer.innerHTML = "";
+      }
+      currentSub = subs[0];
+      renderForm();
+    }
+
+    function selectSub(sub, btn) {
+      currentSub = sub;
+      document.querySelectorAll(".tactile-sub-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderForm();
+    }
+
+    function renderForm() {
+      document.getElementById("service_category").value = currentService;
+      document.getElementById("sub_category").value = currentSub;
+      document.getElementById("formTitle").textContent = `${currentService} — ${currentSub}`;
+
+      const spec = CONFIG[currentService].forms[currentSub];
+      const fieldsDiv = document.getElementById("dynamicFields");
+
+      if (spec.mode === "vehicle_wash") {
+        fieldsDiv.innerHTML = `
+          <div><label>Nom du chauffeur</label><input type="text" name="client_name" class="tactile-inset" required /></div>
+          <div><label>Sexe</label><select name="sex" class="tactile-inset"><option value="Homme">Homme</option><option value="Femme">Femme</option></select></div>
+          <div><label>Plaque d'immatriculation</label><input type="text" name="plate" class="tactile-inset" placeholder="ex. 1234 AB 05" required /></div>
+          <div><label>Couleur véhicule</label><input type="text" name="color" class="tactile-inset" required /></div>
+          <div><label>Type de véhicule (détermine le tarif)</label>
+            <select name="vehicle_type" id="vehicleTypeSelect" class="tactile-inset" onchange="renderOptions()">
+              <option value="Berline / Petite voiture">Berline / Petite voiture</option>
+              <option value="SUV / 4x4 / Jeep">SUV / 4x4 / Jeep</option>
+              <option value="Bus / Camion / Utilitaire">Bus / Camion / Utilitaire</option>
+            </select>
+          </div>
+          <div><label>Téléphone (optionnel)</label><input type="text" name="phone" class="tactile-inset" /></div>
+        `;
+      } else if (spec.mode === "vehicle_model") {
+        fieldsDiv.innerHTML = `
+          <div><label>Nom du chauffeur</label><input type="text" name="client_name" class="tactile-inset" required /></div>
+          <div><label>Sexe</label><select name="sex" class="tactile-inset"><option value="Homme">Homme</option><option value="Femme">Femme</option></select></div>
+          <div><label>Plaque d'immatriculation</label><input type="text" name="plate" class="tactile-inset" required /></div>
+          <div><label>Couleur véhicule</label><input type="text" name="color" class="tactile-inset" required /></div>
+          <div><label>Modèle du véhicule</label><input type="text" name="vehicle_type" class="tactile-inset" placeholder="ex. Toyota Prado" required /></div>
+        `;
+      } else if (spec.mode === "vehicle_type_text") {
+        fieldsDiv.innerHTML = `
+          <div><label>Nom du chauffeur</label><input type="text" name="client_name" class="tactile-inset" required /></div>
+          <div><label>Sexe</label><select name="sex" class="tactile-inset"><option value="Homme">Homme</option><option value="Femme">Femme</option></select></div>
+          <div><label>Plaque d'immatriculation</label><input type="text" name="plate" class="tactile-inset" required /></div>
+          <div><label>Couleur véhicule</label><input type="text" name="color" class="tactile-inset" required /></div>
+          <div><label>Type de véhicule</label><input type="text" name="vehicle_type" class="tactile-inset" placeholder="ex. Moto, Quad, Berline, 4x4..." required /></div>
+        `;
+      } else {
+        fieldsDiv.innerHTML = `
+          <div><label>Nom du client</label><input type="text" name="client_name" class="tactile-inset" required /></div>
+          <div><label>Sexe</label><select name="sex" class="tactile-inset"><option value="Homme">Homme</option><option value="Femme">Femme</option></select></div>
+          <div><label>Numéro de téléphone</label><input type="text" name="phone" class="tactile-inset" required /></div>
+        `;
+      }
+
+      document.getElementById("optionsSectionLabel").textContent = spec.optLabel;
+      renderOptions();
+    }
+
+    function renderOptions() {
+      const spec = CONFIG[currentService].forms[currentSub];
+      const vTypeEl = document.getElementById("vehicleTypeSelect");
+      const lookupVType = (currentService === "CAR WASH" && currentSub === "Lavage Auto" && vTypeEl) ? vTypeEl.value : "Standard";
+
+      const checkedSet = new Set(
+        Array.from(document.querySelectorAll('input[name="options"]:checked')).map((el) => el.value)
+      );
+
+      const container = document.getElementById("optionsContainer");
+      if (!container) return;
+
+      container.innerHTML = spec.options.map((opt) => {
+        const price = getOptionPrice(currentService, currentSub, lookupVType, opt);
+        const isChecked = checkedSet.has(opt) ? "checked" : "";
+        return `
+          <label class="tactile-check-item">
+            <span style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;">
+              <input type="checkbox" name="options" value="${opt}" data-price="${price}" ${isChecked} onchange="updateTotal()" />
+              <span>${opt}</span>
+            </span>
+            <span class="price-tag">${price.toLocaleString("fr-FR")} ${CURRENCY}</span>
+          </label>
+        `;
+      }).join("");
+      updateTotal();
+    }
+
+        function updateTotal() {
+      let total = 0;
+      document.querySelectorAll('input[name="options"]:checked').forEach((cb) => {
+        total += parseFloat(cb.dataset.price || 0);
+      });
+
+      const customAmtEl = document.getElementById("custom_service_amount");
+      const customNameEl = document.getElementById("custom_service_name");
+      if (customAmtEl && customAmtEl.value !== "") {
+        const customVal = parseFloat(customAmtEl.value);
+        if (!isNaN(customVal) && customVal > 0 && (!customNameEl || customNameEl.value.trim() !== "" || true)) {
+          total += customVal;
+        }
+      }
+
+      const totalEl = document.getElementById("liveTotal");
+      if (totalEl) {
+        totalEl.textContent = total.toLocaleString("fr-FR");
+      }
+    }
+
+
+    function openCashOutModal() {
+      const modal = document.getElementById("cashOutModal");
+      if (modal) {
+        modal.classList.add("open");
+        const amt = document.getElementById("cashout_amount");
+        if (amt) setTimeout(() => amt.focus(), 60);
+      }
+    }
+
+    function closeCashOutModal() {
+      const modal = document.getElementById("cashOutModal");
+      if (modal) modal.classList.remove("open");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeCashOutModal();
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderForm();
+    });
+  </script>
+</body>
+</html>
+

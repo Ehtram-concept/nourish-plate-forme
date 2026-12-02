@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connexion — NOURISH PLATEFORME</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}" />
+  <style>
+    body.neu-login-v2 {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+    }
+    .login-top-bar {
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 14px;
+    }
+    .login-pill-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--tactile-muted);
+      background: var(--tactile-bg);
+      border: 1px solid var(--tactile-rim);
+      box-shadow:
+        5px 5px 10px var(--tactile-dark),
+        -5px -5px 10px var(--tactile-light);
+    }
+    .login-box {
+      width: 100%;
+      max-width: 400px;
+      padding: 36px 32px;
+      text-align: center;
+    }
+    .login-orb {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 17px;
+      color: var(--tactile-accent);
+      background: var(--tactile-bg);
+      border: 1px solid var(--tactile-rim);
+      box-shadow:
+        6px 6px 12px var(--tactile-dark),
+        -6px -6px 12px var(--tactile-light);
+    }
+    .login-heading {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--tactile-text);
+    }
+    .login-caption {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--tactile-muted);
+      margin-top: 3px;
+      margin-bottom: 24px;
+    }
+    .login-field {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+    .login-field label {
+      color: var(--tactile-muted);
+      font-size: 12px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .login-about-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 22px;
+      padding: 10px 16px;
+      border: 1px solid var(--tactile-rim);
+      border-radius: 999px;
+      background: var(--tactile-bg);
+      color: var(--tactile-text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow:
+        6px 6px 12px var(--tactile-dark),
+        -6px -6px 12px var(--tactile-light);
+    }
+    .login-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+    .login-modal-backdrop.open {
+      display: flex;
+    }
+    .login-modal-card {
+      width: 100%;
+      max-width: 500px;
+      padding: 26px;
+      text-align: left;
+    }
+    .login-modal-card h2 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--tactile-accent);
+      margin-bottom: 10px;
+    }
+    .login-modal-card p,
+    .login-modal-card li {
+      font-size: 13px;
+      color: var(--tactile-muted);
+      margin-bottom: 8px;
+    }
+    .login-modal-card ul {
+      margin-left: 18px;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body class="neu-v2-body neu-login-v2">
+  <div class="login-top-bar">
+    <div class="login-pill-toggle">
+      <span>Mode sombre</span>
+      <label class="switch">
+        <input type="checkbox" id="darkModeSwitch" onchange="toggleDarkMode(this)" />
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="tactile-card login-box">
+    <div class="login-orb">NP</div>
+    <h1 class="login-heading">Connexion</h1>
+    <div class="login-caption">NOURISH PLATEFORME MULTISERVICES</div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert-msg {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="login-field">
+        <label for="username">Identifiant</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          class="tactile-inset"
+          placeholder="Entrez votre identifiant"
+          required
+          autofocus
+        />
+      </div>
+
+      <div class="login-field">
+        <label for="password">Mot de passe</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          class="tactile-inset"
+          placeholder="••••••••"
+          required
+        />
+      </div>
+
+      <button type="submit" class="tactile-btn" style="margin-top:8px;">Se connecter</button>
+    </form>
+  </div>
+
+  <button type="button" class="login-about-btn" onclick="document.getElementById('aboutModal').classList.add('open')">
+    À propos
+  </button>
+
+  <div class="login-modal-backdrop" id="aboutModal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="tactile-card login-modal-card">
+      <h2>À propos — NOURISH PLATEFORME MULTISERVICES</h2>
+      <p>
+      Logiciel de gestion complet, conçu sur mesure pour piloter l'ensemble des activités de Nourish Plate-forme en réseau local et à distance.
+      </p>
+      <ul>
+        <li><strong>Car Wash</strong> (Lavage Auto multi-gabarits &amp; Autre Lavage)</li>
+        <li><strong>Personnalisation de Véhicule</strong> (Siège, plafond, tableau de bord, portière)</li>
+        <li><strong>Reproduction de Clé Automobile</strong> (Double, puce, télécommande, ouverture)</li>
+        <li><strong>Service Quado</strong> (Air, réparation et changement de pneu)</li>
+        <li><strong>Atelier de Menuiserie</strong> (Mobilier sur mesure et décoration)</li>
+        <li><strong>Salon de Coiffure</strong> (Espaces Homme &amp; Femme)</li>
+      </ul>
+      <p style="font-size:12px;">
+        Développé par l'ingénieur designer Baron Baruti — 25 novembre 2026.
+
+      </p>
+      <button type="button" class="tactile-btn" onclick="document.getElementById('aboutModal').classList.remove('open')">
+        Fermer
+      </button>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+</html>
+

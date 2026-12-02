@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Accueil — NOURISH PLATEFORME MULTISERVICES</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}" />
+  <style>
+    .hero-banner {
+      padding: 26px 28px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .hero-tag {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tactile-accent);
+      margin-bottom: 6px;
+    }
+    .hero-h1 {
+      font-size: clamp(22px, 3vw, 29px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .hero-p {
+      font-size: 13px;
+      color: var(--tactile-muted);
+      margin-top: 4px;
+    }
+    .modal-field {
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body class="neu-v2-body">
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleMobileSidebar()"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar">
+      <div>
+        <div class="brand-row">
+          <a href="{{ url_for('home') }}" class="brand-lockup">
+            <div class="brand-mark">NP</div>
+            <div>
+              <div class="brand-title">NOURISH</div>
+              <div class="brand-sub">Multiservices</div>
+            </div>
+          </a>
+        </div>
+
+        <button type="button" class="tactile-btn" style="padding:10px 14px;font-size:13px;" onclick="openCashOutModal()">
+          - Décaisser de la caisse
+        </button>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Général</div>
+          <nav class="nav-list">
+            <a href="{{ url_for('home') }}" class="nav-item active">Accueil</a>
+            <a href="{{ url_for('dashboard') }}" class="nav-item">Dashboard</a>
+            <a href="{{ url_for('historique') }}" class="nav-item">Historique</a>
+          </nav>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Opérations</div>
+          <nav class="nav-list">
+            <a href="{{ url_for('services') }}" class="nav-item">Services</a>
+            <a href="{{ url_for('depot') }}" class="nav-item">Dépôt &amp; Stock</a>
+          </nav>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Gestion</div>
+          <nav class="nav-list">
+            <a href="{{ url_for('users') }}" class="nav-item">Utilisateurs</a>
+          </nav>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="theme-toggle-row">
+          <span>Mode sombre</span>
+          <label class="switch">
+            <input type="checkbox" id="darkModeSwitch" onchange="toggleDarkMode(this)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="user-card-mini">
+          <div class="user-avatar">{{ (session.full_name or 'U')[:1]|upper }}</div>
+          <div class="user-meta">
+            <div class="user-name-txt">{{ session.full_name }}</div>
+            <div class="user-role-txt">{{ session.role }} • {{ session.login_time }}</div>
+          </div>
+          <a href="{{ url_for('logout') }}" class="logout-icon-btn" title="Quitter">⏻</a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()">☰</button>
+          <div>
+            <h1 class="page-heading">Bonjour, {{ session.full_name }}</h1>
+            <div class="page-sub">Connecté en tant que {{ session.role|upper }} depuis {{ session.login_time }}</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="status-pill">
+            <span class="status-dot"></span>
+            <span>Réseau local actif</span>
+          </div>
+          <a href="{{ url_for('logout') }}" class="btn-secondary">Quitter</a>
+        </div>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for cat, msg in messages %}
+            <div class="alert-msg {{ cat }}">{{ msg }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <section class="tactile-card hero-banner">
+        <div>
+          <div class="hero-tag">Espace central de pilotage</div>
+          <h2 class="hero-h1">NOURISH PLATEFORME MULTISERVICES</h2>
+          <p class="hero-p">Horloge d'exploitation.</p>
+        </div>
+        <a href="{{ url_for('services') }}" class="tactile-btn" style="width:auto;padding:12px 22px;">
+          + Encaisser un service
+        </a>
+      </section>
+
+      <section class="tactile-card watch-showcase">
+        <div class="watch-dial-outer">
+          <div class="watch-dial-inner" id="watchDialInner">
+            <div class="watch-hand hour" id="hourHand"></div>
+            <div class="watch-hand minute" id="minuteHand"></div>
+            <div class="watch-hand second" id="secondHand"></div>
+            <div class="watch-center-cap"></div>
+          </div>
+        </div>
+
+        <div class="watch-readout">
+          <div class="watch-digital-time" id="digitalClock">--:--:--</div>
+          <div class="watch-date-label" id="dateClock">Chargement...</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="cashout-modal-backdrop" id="cashOutModal" onclick="if(event.target===this)closeCashOutModal()">
+    <div class="tactile-card cashout-modal-card">
+      <div class="cashout-modal-head">
+        <h3>Décaisser un fond de la caisse</h3>
+        <button type="button" class="cashout-close-btn" onclick="closeCashOutModal()">✕</button>
+      </div>
+      <form method="POST" action="{{ url_for('users') }}">
+        <input type="hidden" name="action_type" value="cash_out" />
+        <div class="modal-field">
+          <label for="cashout_amount">Montant à décaisser</label>
+          <input
+            type="number"
+            step="any"
+            id="cashout_amount"
+            name="amount"
+            class="tactile-inset"
+            placeholder="ex. 15000"
+            required
+          />
+        </div>
+        <div class="modal-field">
+          <label for="cashout_reason">Motif du décaissement</label>
+          <input
+            type="text"
+            id="cashout_reason"
+            name="reason"
+            class="tactile-inset"
+            placeholder="ex. Achat fournitures ou menues dépenses"
+            required
+          />
+        </div>
+        <button type="submit" class="tactile-btn">Valider le décaissement</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  <script>
+    (function buildTicks() {
+      const dial = document.getElementById("watchDialInner");
+      if (!dial) return;
+      for (let i = 0; i < 60; i++) {
+        const tick = document.createElement("div");
+        tick.className = "watch-tick" + (i % 5 === 0 ? " major" : "");
+        tick.style.transform = `rotate(${i * 6}deg)`;
+        dial.appendChild(tick);
+      }
+    })();
+
+    function updateWatch() {
+      const now = new Date();
+      const secs = now.getSeconds() + now.getMilliseconds() / 1000;
+      const mins = now.getMinutes() + secs / 60;
+      const hrs = (now.getHours() % 12) + mins / 60;
+
+      const secEl = document.getElementById("secondHand");
+      const minEl = document.getElementById("minuteHand");
+      const hrEl = document.getElementById("hourHand");
+      const digEl = document.getElementById("digitalClock");
+      const dateEl = document.getElementById("dateClock");
+
+      if (secEl) secEl.style.transform = `rotate(${secs * 6}deg)`;
+      if (minEl) minEl.style.transform = `rotate(${mins * 6}deg)`;
+      if (hrEl) hrEl.style.transform = `rotate(${hrs * 30}deg)`;
+
+      if (digEl) {
+        digEl.textContent = now.toLocaleTimeString("fr-FR", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+      }
+      if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString("fr-FR", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        });
+      }
+    }
+
+    updateWatch();
+    setInterval(updateWatch, 100);
+
+    function openCashOutModal() {
+      const modal = document.getElementById("cashOutModal");
+      if (modal) {
+        modal.classList.add("open");
+        const amt = document.getElementById("cashout_amount");
+        if (amt) setTimeout(() => amt.focus(), 60);
+      }
+    }
+    function closeCashOutModal() {
+      const modal = document.getElementById("cashOutModal");
+      if (modal) modal.classList.remove("open");
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeCashOutModal();
+    });
+  </script>
+</body>
+</html>
+

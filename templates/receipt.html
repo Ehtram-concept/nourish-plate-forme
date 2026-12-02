@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reçu {{ receipt.receipt_number }} — Nourish Plate-forme</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 10px;
+      background: #e5e7eb;
+      color: #111827;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .toolbar {
+      max-width: 420px;
+      margin: 0 auto 14px auto;
+      display: flex;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    .btn {
+      border: 1px solid #374151;
+      background: #ffffff;
+      color: #111827;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-print {
+      background: #111827;
+      color: #ffffff;
+    }
+
+    .thermal-receipt {
+      max-width: 420px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 14px 16px;
+      border: 1px solid #d1d5db;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .banner-box {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .banner-box img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 140px;
+      object-fit: contain;
+      margin: 0 auto;
+    }
+
+    .title-block {
+      text-align: center;
+      border-top: 1px dashed #374151;
+      border-bottom: 1px dashed #374151;
+      padding: 8px 0;
+      margin-bottom: 10px;
+    }
+
+    .title-block .recu-titre {
+      font-weight: bold;
+      font-size: 14px;
+      letter-spacing: 1px;
+    }
+
+    .title-block .recu-num {
+      font-weight: bold;
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 5px;
+      font-size: 12px;
+    }
+
+    .info-label {
+      color: #4b5563;
+      text-transform: uppercase;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .info-val {
+      text-align: right;
+      font-weight: bold;
+      word-break: break-word;
+    }
+
+    .divider {
+      border-top: 1px dashed #374151;
+      margin: 10px 0;
+    }
+
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .items-table th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      border-bottom: 1px dashed #374151;
+      padding-bottom: 5px;
+    }
+
+    .items-table th:last-child,
+    .items-table td:last-child {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .items-table td {
+      padding: 7px 0;
+      vertical-align: top;
+      border-bottom: 1px dashed #9ca3af;
+    }
+
+    .sub-detail {
+      font-size: 11px;
+      color: #374151;
+      margin-top: 2px;
+    }
+
+    .totals-section {
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .total-net {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: bold;
+      border-top: 1px dashed #374151;
+      border-bottom: 1px dashed #374151;
+      padding: 6px 0;
+      margin-top: 6px;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: #374151;
+      margin: 10px 0;
+    }
+
+    .footer-banner-box {
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .footer-banner-box img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 140px;
+      object-fit: contain;
+      margin: 0 auto;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .toolbar {
+        display: none !important;
+      }
+
+      .thermal-receipt {
+        max-width: 100%;
+        width: 100%;
+        border: none;
+        box-shadow: none;
+        padding: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="{{ url_for('services') }}" class="btn">← Retour</a>
+    <button type="button" class="btn btn-print" onclick="window.print()">Imprimer</button>
+  </div>
+
+  <div class="thermal-receipt">
+    <!-- En-tête JPG -->
+    <div class="banner-box">
+      <img
+        src="{{ url_for('static', filename='img/receipt-header.jpg') }}"
+        alt="Nourish Plateforme Multi-Service"
+        onerror="this.parentElement.style.display='none';"
+      />
+    </div>
+
+    <div class="title-block">
+      <div class="recu-titre">REÇU OFFICIEL</div>
+      <div class="recu-num">N° {{ receipt.receipt_number }}</div>
+    </div>
+
+    <div class="info-row">
+      <span class="info-label">Date &amp; Heure</span>
+      <span class="info-val">{{ receipt.created_at or "" }}</span>
+    </div>
+
+    <div class="info-row">
+      <span class="info-label">Pôle / Service</span>
+      <span class="info-val">{{ receipt.service_category }}{% if receipt.sub_category %} ({{ receipt.sub_category }}){% endif %}</span>
+    </div>
+
+    <div class="info-row">
+      <span class="info-label">Client / Chauffeur</span>
+      <span class="info-val">{{ receipt.client_or_driver_name or "—" }}</span>
+    </div>
+
+    {% if receipt.phone %}
+    <div class="info-row">
+      <span class="info-label">Téléphone</span>
+      <span class="info-val">{{ receipt.phone }}</span>
+    </div>
+    {% endif %}
+
+    <div class="info-row">
+      <span class="info-label">Plaque / Véhicule</span>
+      <span class="info-val">{{ receipt.plate or "—" }}{% if receipt.vehicle_type_or_model %} — {{ receipt.vehicle_type_or_model }}{% endif %}</span>
+    </div>
+
+    <div class="info-row">
+      <span class="info-label">Couleur Véhicule</span>
+      <span class="info-val">{{ receipt.vehicle_color or "—" }}</span>
+    </div>
+
+    <div class="info-row">
+      <span class="info-label">Opérateur</span>
+      <span class="info-val">{{ receipt.staff_name or session.get("full_name") or "—" }}</span>
+    </div>
+
+    {% if receipt.visit_count %}
+    <div class="info-row">
+      <span class="info-label">Passage Fidélité</span>
+      <span class="info-val">{{ receipt.visit_count }}ème passage</span>
+    </div>
+    {% endif %}
+
+    <div class="divider"></div>
+
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th>Prestation / Type</th>
+          <th>Montant</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <strong>{{ receipt.sub_category or receipt.service_category }}</strong>
+            {% if receipt.selected_options %}
+              <div class="sub-detail">Type / Options : {{ receipt.selected_options }}</div>
+            {% endif %}
+          </td>
+          <td><strong>{{ receipt.subtotal }} {{ currency }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="totals-section">
+      <div class="total-line">
+        <span>Sous-total</span>
+        <span>{{ receipt.subtotal }} {{ currency }}</span>
+      </div>
+      {% if receipt.discount_amount and receipt.discount_amount > 0 %}
+      <div class="total-line">
+        <span>Remise ({{ receipt.discount_percent or 0 }}%)</span>
+        <span>-{{ receipt.discount_amount }} {{ currency }}</span>
+      </div>
+      {% endif %}
+      <div class="total-net">
+        <span>NET À PAYER</span>
+        <span>{{ receipt.total_amount }} {{ currency }}</span>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      Merci pour votre confiance chez <strong>Nourish Plate-forme</strong>.<br />
+      Conservez ce reçu pour le suivi de votre fidélité.
+    </div>
+
+    <!-- Pied JPG -->
+    <div class="footer-banner-box">
+      <img
+        src="{{ url_for('static', filename='img/receipt-footer.jpg') }}"
+        alt="Nourish Plateform Multi-Service Pro — Lubumbashi"
+        onerror="this.parentElement.style.display='none';"
+      />
+    </div>
+  </div>
+</body>
+</html>
+
